@@ -8,24 +8,29 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
   @Post('register')
   register(@Body() body: registerDto) {
-    const { userName, email, password } = body;
+    try {
+      const { userName, email, password } = body;
+      console.log(userName, email, password);
 
-    if (!userName || !email || !password) {
-      throw new BadRequestException('Invalid credentials');
-    }
+      if (!userName || !email || !password) {
+        throw new BadRequestException('Invalid credentials');
+      }
 
-    if (password.length < 6) {
-      throw new BadRequestException(
-        'Password must be at least 8 characters long',
-      );
-    }
+      if (password.length < 6) {
+        throw new BadRequestException(
+          'Password must be at least 8 characters long',
+        );
+      }
 
-    if (userName.length < 3) {
-      throw new BadRequestException(
-        'Username must be at least 3 characters long',
-      );
+      if (userName.length < 3) {
+        throw new BadRequestException(
+          'Username must be at least 3 characters long',
+        );
+      }
+      return this.authService.register(userName, email, password);
+    } catch (error) {
+      throw new BadRequestException(error.message);
     }
-    return this.authService.register(userName, email, password);
   }
 
   @Post('login')
